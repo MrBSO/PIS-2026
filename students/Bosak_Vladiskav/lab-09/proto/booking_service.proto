@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package booking;
+
+service BookingService {
+  rpc CreateBooking(CreateBookingRequest) returns (CreateBookingResponse);
+  rpc GetBooking(GetBookingRequest) returns (Booking);
+  rpc ConfirmBooking(ConfirmBookingRequest) returns (ConfirmBookingResponse);
+  rpc CancelBooking(CancelBookingRequest) returns (CancelBookingResponse);
+  rpc GetAvailableSlots(GetAvailableSlotsRequest) returns (GetAvailableSlotsResponse);
+  rpc StreamBookingStatus(StreamBookingStatusRequest) returns (stream BookingStatusUpdate);
+  rpc BatchCreateBookings(stream CreateBookingRequest) returns (BatchCreateBookingsResponse);
+}
+
+message CreateBookingRequest {
+  string user_email = 1;
+  string auditorium_id = 2;
+  string start_time = 3;
+  string end_time = 4;
+  string purpose = 5;
+}
+
+message CreateBookingResponse {
+  string booking_id = 1;
+  string status = 2;
+  string message = 3;
+}
+
+message GetBookingRequest {
+  string booking_id = 1;
+}
+
+message Booking {
+  string id = 1;
+  string user_email = 2;
+  string auditorium_id = 3;
+  string start_time = 4;
+  string end_time = 5;
+  string status = 6;
+  string purpose = 7;
+  string created_at = 8;
+  string confirmed_at = 9;
+  string cancelled_at = 10;
+}
+
+message ConfirmBookingRequest {
+  string booking_id = 1;
+}
+
+message ConfirmBookingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message CancelBookingRequest {
+  string booking_id = 1;
+  string reason = 2;
+}
+
+message CancelBookingResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetAvailableSlotsRequest {
+  string auditorium_id = 1;
+  string target_date = 2;
+}
+
+message GetAvailableSlotsResponse {
+  repeated Slot slots = 1;
+}
+
+message Slot {
+  string id = 1;
+  string start_time = 2;
+  string end_time = 3;
+  string status = 4;
+}
+
+message StreamBookingStatusRequest {
+  string booking_id = 1;
+}
+
+message BookingStatusUpdate {
+  string booking_id = 1;
+  string old_status = 2;
+  string new_status = 3;
+  string updated_at = 4;
+  string message = 5;
+}
+
+message BatchCreateBookingsResponse {
+  int32 total = 1;
+  int32 succeeded = 2;
+  int32 failed = 3;
+  repeated string booking_ids = 4;
+  repeated string errors = 5;
+}
