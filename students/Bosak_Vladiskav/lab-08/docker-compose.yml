@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - booking_service
+      - auditorium_service
+    networks:
+      - microservices
+
+  booking_service:
+    build: ./services/booking_service
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres_bookings:5432/bookings
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - postgres_bookings
+      - rabbitmq
+    ports:
+      - "8000:8000"
+    networks:
+      - microservices
+
+  auditorium_service:
+    build: ./services/auditorium_service
+    environment:
+      - DATABASE_URL=postgresql://user:pass@postgres_auditoriums:5432/auditoriums
+    depends_on:
+      - postgres_auditoriums
+    ports:
+      - "8001:8001"
+    networks:
+      - microservices
+
+  notification_service:
+    build: ./services/notification_service
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    depends_on:
+      - rabbitmq
+    networks:
+      - microservices
+
+  postgres_bookings:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: bookings
+    volumes:
+      - bookings_data:/var/lib/postgresql/data
+    networks:
+      - microservices
+
+  postgres_auditoriums:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: auditoriums
+    volumes:
+      - auditoriums_data:/var/lib/postgresql/data
+    networks:
+      - microservices
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - microservices
+
+volumes:
+  bookings_data:
+  auditoriums_data:
+
+networks:
+  microservices:
+    driver: bridge
